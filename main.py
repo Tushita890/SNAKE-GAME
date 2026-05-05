@@ -2,163 +2,177 @@ import turtle
 import time
 import random
 
-delay = 0.1
+class Snake:
+    def __init__(self):
+        self.segments = []
+        self.head = turtle.Turtle()
+        self.head.speed(0)
+        self.head.shape("square")
+        self.head.color("black")
+        self.head.penup()
+        self.head.goto(0, 0)
+        self.head.direction = "stop"
 
-# Score
-score = 0
-high_score = 0
+    def move(self):
+        if self.head.direction == "up":
+            y = self.head.ycor()
+            self.head.sety(y + 20)
+        if self.head.direction == "down":
+            y = self.head.ycor()
+            self.head.sety(y - 20)
+        if self.head.direction == "left":
+            x = self.head.xcor()
+            self.head.setx(x - 20)
+        if self.head.direction == "right":
+            x = self.head.xcor()
+            self.head.setx(x + 20)
 
-# Set up the screen
-wn = turtle.Screen()
-wn.title("Snake Game by @Tushi")
-wn.bgcolor("green")
-wn.setup(width=600, height=600)
-wn.tracer(0) # Turns off the screen updates
+    def go_up(self):
+        if self.head.direction != "down":
+            self.head.direction = "up"
 
-# Snake head
-head = turtle.Turtle()
-head.speed(0)
-head.shape("square")
-head.color("black")
-head.penup()
-head.goto(0,0)
-head.direction = "stop"
+    def go_down(self):
+        if self.head.direction != "up":
+            self.head.direction = "down"
 
-# Snake food
-food = turtle.Turtle()
-food.speed(0)
-food.shape("circle")
-food.color("red")
-food.penup()
-food.goto(0,100)
+    def go_left(self):
+        if self.head.direction != "right":
+            self.head.direction = "left"
 
-segments = []
+    def go_right(self):
+        if self.head.direction != "left":
+            self.head.direction = "right"
 
-# Pen
-pen = turtle.Turtle()
-pen.speed(0)
-pen.shape("square")
-pen.color("white")
-pen.penup()
-pen.hideturtle()
-pen.goto(0, 260)
-pen.write("Score: 0  High Score: 0", align="center", font=("Courier", 24, "normal"))
-
-# Functions
-def go_up():
-    if head.direction != "down":
-        head.direction = "up"
-
-def go_down():
-    if head.direction != "up":
-        head.direction = "down"
-
-def go_left():
-    if head.direction != "right":
-        head.direction = "left"
-
-def go_right():
-    if head.direction != "left":
-        head.direction = "right"
-
-def move():
-    if head.direction == "up":
-        y = head.ycor()
-        head.sety(y + 20)
-
-    if head.direction == "down":
-        y = head.ycor()
-        head.sety(y - 20)
-
-    if head.direction == "left":
-        x = head.xcor()
-        head.setx(x - 20)
-
-    if head.direction == "right":
-        x = head.xcor()
-        head.setx(x + 20)
-
-# Keyboard bindings
-wn.listen()
-wn.onkeypress(go_up, "w")
-wn.onkeypress(go_down, "s")
-wn.onkeypress(go_left, "a")
-wn.onkeypress(go_right, "d")
-
-# Main game loop
-def game_loop():
-    global score, high_score, delay
-
-    wn.update()
-
-    # Border collision
-    if head.xcor()>290 or head.xcor()<-290 or head.ycor()>290 or head.ycor()<-290:
-        time.sleep(1)
-        head.goto(0,0)
-        head.direction = "stop"
-
-        for segment in segments:
-            segment.goto(1000, 1000)
-
-        segments.clear()
-        score = 0
-        delay = 0.1
-
-        pen.clear()
-        pen.write(f"Score: {score}  High Score: {high_score}", align="center", font=("Courier", 24, "normal"))
-
-    # Food collision
-    if head.distance(food) < 20:
-        x = random.randint(-290, 290)
-        y = random.randint(-290, 290)
-        food.goto(x,y)
-
+    def add_segment(self):
         new_segment = turtle.Turtle()
         new_segment.speed(0)
         new_segment.shape("square")
         new_segment.color("grey")
         new_segment.penup()
-        segments.append(new_segment)
+        self.segments.append(new_segment)
 
-        delay -= 0.001
-        score += 10
+    def reset(self):
+        time.sleep(1)
+        self.head.goto(0, 0)
+        self.head.direction = "stop"
+        for segment in self.segments:
+            segment.goto(1000, 1000)
+        self.segments.clear()
 
-        if score > high_score:
-            high_score = score
+    def update_segments(self):
+        # Move segments in reverse order
+        for index in range(len(self.segments) - 1, 0, -1):
+            x = self.segments[index - 1].xcor()
+            y = self.segments[index - 1].ycor()
+            self.segments[index].goto(x, y)
+        
+        # Move segment 0 to where the head is
+        if len(self.segments) > 0:
+            x = self.head.xcor()
+            y = self.head.ycor()
+            self.segments[0].goto(x, y)
 
-        pen.clear()
-        pen.write(f"Score: {score}  High Score: {high_score}", align="center", font=("Courier", 24, "normal"))
+class Food:
+    def __init__(self):
+        self.instance = turtle.Turtle()
+        self.instance.speed(0)
+        self.instance.shape("circle")
+        self.instance.color("red")
+        self.instance.penup()
+        self.refresh()
 
-    # Move segments
-    for index in range(len(segments)-1, 0, -1):
-        x = segments[index-1].xcor()
-        y = segments[index-1].ycor()
-        segments[index].goto(x, y)
+    def refresh(self):
+        x = random.randint(-290, 290)
+        y = random.randint(-290, 290)
+        self.instance.goto(x, y)
 
-    if len(segments) > 0:
-        segments[0].goto(head.xcor(), head.ycor())
+class Scoreboard:
+    def __init__(self):
+        self.score = 0
+        self.high_score = 0
+        self.pen = turtle.Turtle()
+        self.pen.speed(0)
+        self.pen.shape("square")
+        self.pen.color("white")
+        self.pen.penup()
+        self.pen.hideturtle()
+        self.pen.goto(0, 260)
+        self.update_display()
 
-    move()
+    def update_display(self):
+        self.pen.clear()
+        self.pen.write(f"Score: {self.score} High Score: {self.high_score}", 
+                       align="center", font=("Courier", 24, "normal"))
 
-    # Body collision
-    for segment in segments:
-        if segment.distance(head) < 20:
-            time.sleep(1)
-            head.goto(0,0)
-            head.direction = "stop"
+    def increase_score(self):
+        self.score += 10
+        if self.score > self.high_score:
+            self.high_score = self.score
+        self.update_display()
 
-            for segment in segments:
-                segment.goto(1000, 1000)
+    def reset_score(self):
+        self.score = 0
+        self.update_display()
 
-            segments.clear()
-            score = 0
-            delay = 0.1
+class Game:
+    def __init__(self):
+        self.wn = turtle.Screen()
+        self.wn.title("Snake Game OOP by @Tushi")
+        self.wn.bgcolor("green")
+        self.wn.setup(width=600, height=600)
+        self.wn.tracer(0)
 
-            pen.clear()
-            pen.write(f"Score: {score}  High Score: {high_score}", align="center", font=("Courier", 24, "normal"))
+        self.snake = Snake()
+        self.food = Food()
+        self.scoreboard = Scoreboard()
+        self.delay = 0.1
 
-    wn.ontimer(game_loop, int(delay * 1000))  
+        self.setup_controls()
 
-# Start game loop properly
-wn.ontimer(game_loop, 100)
-wn.mainloop()
+    def setup_controls(self):
+        self.wn.listen()
+        self.wn.onkeypress(self.snake.go_up, "w")
+        self.wn.onkeypress(self.snake.go_down, "s")
+        self.wn.onkeypress(self.snake.go_left, "a")
+        self.wn.onkeypress(self.snake.go_right, "d")
+
+    def run(self):
+        while True:
+            self.wn.update()
+            self.check_collisions()
+            self.snake.update_segments()
+            self.snake.move()
+            self.check_self_collision()
+            time.sleep(self.delay)
+
+    def check_collisions(self):
+        # Border collision
+        if (self.snake.head.xcor() > 290 or self.snake.head.xcor() < -290 or 
+            self.snake.head.ycor() > 290 or self.snake.head.ycor() < -290):
+            self.snake.reset()
+            self.scoreboard.reset_score()
+            self.delay = 0.1
+
+        # Food collision
+        if self.snake.head.distance(self.food.instance) < 20:
+            self.food.refresh()
+            self.snake.add_segment()
+            self.scoreboard.increase_score()
+            self.delay -= 0.001
+
+    def check_self_collision(self):
+        for segment in self.snake.segments:
+            if segment.distance(self.snake.head) < 20:
+                self.snake.reset()
+                self.scoreboard.reset_score()
+                self.delay = 0.1
+
+if __name__ == "__main__":
+    game = Game()
+    game.run()
+
+
+
+
+   
+        
